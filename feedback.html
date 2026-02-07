@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Feedback — Vistara Apartment Association</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="logo">Vistara Apartments</a>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="committee.html">Committee</a>
+        <a href="feedback.html">Feedback</a>
+        <a href="payment.html">Submit Payment</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <h1 class="page-title">Send Feedback</h1>
+    <p class="page-subtitle">Your feedback helps us improve. Share your suggestions or concerns.</p>
+
+    <div class="section-card">
+      <div id="feedback-alert"></div>
+      <form id="feedback-form" action="https://formspree.io/f/YOUR_FEEDBACK_FORM_ID" method="POST">
+        <input type="hidden" name="_subject" value="Vistara Feedback - New submission">
+        <div class="form-group">
+          <label for="flat">Flat number</label>
+          <select id="flat" name="flat" required data-flat-select="#flat">
+            <option value="">-- Select flat --</option>
+          </select>
+          <p class="flat-note">Flats: G01–G11, 101–111, 201–211, 301–311</p>
+        </div>
+        <div class="form-group">
+          <label for="message">Message</label>
+          <textarea id="message" name="message" required placeholder="Type your feedback here..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" id="feedback-submit">Send Feedback</button>
+      </form>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>© Vistara Apartment Association. All rights reserved.</p>
+  </footer>
+  <script src="js/common.js"></script>
+  <script>
+    document.getElementById('feedback-form').addEventListener('submit', function (e) {
+      const btn = document.getElementById('feedback-submit');
+      const alertEl = document.getElementById('feedback-alert');
+      alertEl.innerHTML = '';
+      btn.disabled = true;
+      btn.textContent = 'Sending…';
+      fetch(this.action, {
+        method: 'POST',
+        body: new FormData(this),
+        headers: { Accept: 'application/json' }
+      })
+        .then((r) => r.json())
+        .then((data) => {
+          if (data.ok) {
+            alertEl.innerHTML = '<div class="alert alert-success">Thank you! Your feedback has been sent.</div>';
+            this.reset();
+            populateFlatSelect('#flat');
+          } else {
+            alertEl.innerHTML = '<div class="alert alert-error">Something went wrong. Please try again or contact us.</div>';
+          }
+        })
+        .catch(() => {
+          alertEl.innerHTML = '<div class="alert alert-error">Could not send. Please check your connection and try again.</div>';
+        })
+        .finally(() => {
+          btn.disabled = false;
+          btn.textContent = 'Send Feedback';
+        });
+      e.preventDefault();
+    });
+  </script>
+</body>
+</html>

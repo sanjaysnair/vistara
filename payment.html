@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Submit Payment Proof — Vistara Apartment Association</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="logo">Vistara Apartments</a>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="committee.html">Committee</a>
+        <a href="feedback.html">Feedback</a>
+        <a href="payment.html">Submit Payment</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <h1 class="page-title">Submit Payment Proof</h1>
+    <p class="page-subtitle">Upload your payment screenshot and details. Maintenance+corpus or water bill.</p>
+
+    <div class="section-card">
+      <div class="alert alert-info">
+        Submit proof for <strong>Maintenance + Corpus</strong> (together) or <strong>Water bill</strong> (separate). Include flat number, payment type, amount, and transaction ID.
+      </div>
+      <div id="payment-alert"></div>
+      <form id="payment-form" action="https://formspree.io/f/YOUR_PAYMENT_FORM_ID" method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="_subject" value="Vistara Payment Proof - New submission">
+        <div class="form-group">
+          <label for="payment-flat">Flat number</label>
+          <select id="payment-flat" name="flat" required data-flat-select="#payment-flat">
+            <option value="">-- Select flat --</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="payment-type">Payment type</label>
+          <select id="payment-type" name="payment_type" required>
+            <option value="">-- Select type --</option>
+            <option value="Maintenance + Corpus">Maintenance + Corpus</option>
+            <option value="Water Bill">Water Bill</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="amount">Amount (₹)</label>
+          <input type="text" id="amount" name="amount" required placeholder="e.g. 3500" inputmode="numeric">
+        </div>
+        <div class="form-group">
+          <label for="transaction_id">Transaction ID / UTR / Reference</label>
+          <input type="text" id="transaction_id" name="transaction_id" required placeholder="e.g. 123456789012">
+        </div>
+        <div class="form-group">
+          <label for="screenshot">Payment screenshot / proof</label>
+          <input type="file" id="screenshot" name="screenshot" accept="image/*,.pdf" required>
+          <p class="flat-note">Image (JPG, PNG) or PDF. Max 10 MB.</p>
+        </div>
+        <button type="submit" class="btn btn-primary" id="payment-submit">Submit Proof</button>
+      </form>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>© Vistara Apartment Association. All rights reserved.</p>
+  </footer>
+  <script src="js/common.js"></script>
+  <script>
+    document.getElementById('payment-form').addEventListener('submit', function (e) {
+      const btn = document.getElementById('payment-submit');
+      const alertEl = document.getElementById('payment-alert');
+      alertEl.innerHTML = '';
+      btn.disabled = true;
+      btn.textContent = 'Submitting…';
+      fetch(this.action, {
+        method: 'POST',
+        body: new FormData(this),
+        headers: { Accept: 'application/json' }
+      })
+        .then((r) => r.json())
+        .then((data) => {
+          if (data.ok) {
+            alertEl.innerHTML = '<div class="alert alert-success">Thank you! Your payment proof has been submitted.</div>';
+            this.reset();
+            populateFlatSelect('#payment-flat');
+          } else {
+            alertEl.innerHTML = '<div class="alert alert-error">Something went wrong. Please try again or contact us.</div>';
+          }
+        })
+        .catch(() => {
+          alertEl.innerHTML = '<div class="alert alert-error">Could not submit. Please check your connection and try again.</div>';
+        })
+        .finally(() => {
+          btn.disabled = false;
+          btn.textContent = 'Submit Proof';
+        });
+      e.preventDefault();
+    });
+  </script>
+</body>
+</html>
