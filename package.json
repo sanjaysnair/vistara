@@ -1,0 +1,9 @@
+{
+  "name": "vistara-apartment-association",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "npx serve .",
+    "deploy:netlify": "netlify deploy --dir=. --prod"
+  }
+}

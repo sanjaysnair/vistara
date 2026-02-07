@@ -76,3 +76,4 @@ netlify deploy --prod --dir=.
 - Plain HTML, CSS, and JavaScript.
 - No build step. Host anywhere that serves static files.
 - Formspree for form-to-email and file uploads.
+# vistara
